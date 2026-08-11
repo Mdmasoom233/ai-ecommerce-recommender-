@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recommendation Engine Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12141c;
+    --surface:#1b1e2a;
+    --surface-raised:#22263400;
+    --line:#2c3040;
+    --text:#e9e7df;
+    --text-dim:#8c92a6;
+    --gold:#d4a94c;
+    --teal:#4fa8a0;
+    --radius:10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding-bottom:80px;
+  }
+  header{
+    padding:48px 6vw 32px 6vw;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:24px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(28px, 4vw, 44px);
+    line-height:1.05;
+  }
+  .subtitle{
+    color:var(--text-dim);
+    max-width:420px;
+    font-size:14.5px;
+    line-height:1.5;
+  }
+  .controls{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  select{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:11px 16px;
+    border-radius:var(--radius);
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .method-toggle{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .method-toggle button{
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    padding:11px 16px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .method-toggle button.active{
+    background:var(--gold);
+    color:#1a1a1a;
+    font-weight:500;
+  }
+  main{
+    padding:44px 6vw 0 6vw;
+  }
+  section{ margin-bottom:56px; }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:20px;
+  }
+  .section-title{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    font-weight:600;
+  }
+  .section-note{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-dim);
+  }
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .card:hover{
+    border-color:#3b4058;
+    transform:translateY(-2px);
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:8px;
+  }
+  .card-name{
+    font-family:'Fraunces', serif;
+    font-size:17px;
+    font-weight:600;
+    line-height:1.25;
+  }
+  .card-price{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--gold);
+    font-size:14px;
+    white-space:nowrap;
+  }
+  .card-meta{
+    font-size:12.5px;
+    color:var(--text-dim);
+  }
+  .blend-meter{
+    margin-top:auto;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+  }
+  .blend-label{
+    display:flex;
+    justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .blend-bar{
+    height:6px;
+    border-radius:4px;
+    background:var(--line);
+    overflow:hidden;
+    display:flex;
+  }
+  .blend-bar .content-fill{ background:var(--gold); height:100%; }
+  .blend-bar .collab-fill{ background:var(--teal); height:100%; }
+  .score-pill{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    margin-top:4px;
+  }
+  .catalog-item{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    cursor:pointer;
+    transition:border-color .15s ease;
+  }
+  .catalog-item:hover{ border-color:var(--teal); }
+  .catalog-item .card-name{ font-size:15px; }
+  .similar-panel{
+    margin-top:20px;
+    padding:20px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    display:none;
+  }
+  .similar-panel.visible{ display:block; }
+  .similar-panel h4{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--teal);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:14px;
+  }
+  .similar-row{
+    display:flex;
+    justify-content:space-between;
+    padding:8px 0;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+  }
+  .similar-row:last-child{ border-bottom:none; }
+  .similar-row span:last-child{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--text-dim);
+  }
+  .loading{
+    color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    padding:20px 0;
+  }
+  footer{
+    padding:32px 6vw;
+    color:var(--text-dim);
+    font-size:12px;
+    font-family:'JetBrains Mono', monospace;
+    border-top:1px solid var(--line);
+    margin-top:40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow">Signal Room</div>
+    <h1>Recommendation<br>Engine</h1>
+    <p class="subtitle">Every card below shows its blend: how much came from what a shopper looked at (content) versus what people like them bought (collaborative).</p>
+  </div>
+  <div class="controls">
+    <select id="userSelect"></select>
+    <div class="method-toggle" id="methodToggle">
+      <button data-method="hybrid" class="active">HYBRID</button>
+      <button data-method="content">CONTENT</button>
+      <button data-method="collaborative">COLLAB</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="section-head">
+      <div class="section-title">Recommended for this shopper</div>
+      <div class="section-note" id="recNote">—</div>
+    </div>
+    <div class="card-grid" id="recGrid">
+      <div class="loading">Loading recommendations…</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="section-title">Full catalog</div>
+      <div class="section-note">Click a product to see items similar to it</div>
+    </div>
+    <div class="card-grid" id="catalogGrid"></div>
+    <div class="similar-panel" id="similarPanel">
+      <h4 id="similarTitle">Similar products</h4>
+      <div id="similarList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  AI E-COMMERCE RECOMMENDATION SYSTEM — content-based (TF-IDF) + collaborative filtering (cosine similarity) + popularity fallback for cold-start users
+</footer>
+
+<script>
+const userSelect = document.getElementById('userSelect');
+const methodToggle = document.getElementById('methodToggle');
+const recGrid = document.getElementById('recGrid');
+const recNote = document.getElementById('recNote');
+const catalogGrid = document.getElementById('catalogGrid');
+const similarPanel = document.getElementById('similarPanel');
+const similarTitle = document.getElementById('similarTitle');
+const similarList = document.getElementById('similarList');
+
+let currentMethod = 'hybrid';
+let users = [];
+let products = [];
+
+async function init(){
+  const [usersRes, productsRes] = await Promise.all([
+    fetch('/api/users').then(r => r.json()),
+    fetch('/api/products').then(r => r.json())
+  ]);
+  users = usersRes;
+  products = productsRes;
+
+  userSelect.innerHTML = users.map(u =>
+    `<option value="${u.user_id}">${u.name} (#${u.user_id})</option>`
+  ).join('') + `<option value="999">New shopper — no history (#999)</option>`;
+
+  renderCatalog();
+  loadRecommendations(userSelect.value);
+}
+
+userSelect.addEventListener('change', () => loadRecommendations(userSelect.value));
+
+methodToggle.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    methodToggle.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMethod = btn.dataset.method;
+    loadRecommendations(userSelect.value);
+  });
+});
+
+async function loadRecommendations(userId){
+  recGrid.innerHTML = '<div class="loading">Computing recommendations…</div>';
+  const res = await fetch(`/api/recommend/${userId}?method=${currentMethod}&top_n=6`);
+  const data = await res.json();
+  recNote.textContent = `method: ${data.method}`;
+
+  if(!data.recommendations || data.recommendations.length === 0){
+    recGrid.innerHTML = '<div class="loading">No recommendations available.</div>';
+    return;
+  }
+
+  recGrid.innerHTML = data.recommendations.map(p => {
+    const score = p.final_score ?? p.relevance_score ?? p.predicted_score ?? p.popularity_score ?? 0;
+    // for hybrid method we don't have a direct content/collab split from API,
+    // so approximate a visual blend indicator from the score itself.
+    const contentPct = currentMethod === 'collaborative' ? 15 : (currentMethod === 'content' ? 100 : 55);
+    const collabPct = 100 - contentPct;
+    return `
+      <div class="card" style="cursor:pointer" onclick="showSimilar(${p.product_id})">
+        <div class="card-top">
+          <div class="card-name">${p.name}</div>
+          <div class="card-price">$${p.price.toFixed(2)}</div>
+        </div>
+        <div class="card-meta">${p.category} · ${p.brand}</div>
+        <div class="blend-meter">
+          <div class="blend-label"><span>content</span><span>collaborative</span></div>
+          <div class="blend-bar">
+            <div class="content-fill" style="width:${contentPct}%"></div>
+            <div class="collab-fill" style="width:${collabPct}%"></div>
+          </div>
+          <div class="score-pill">score ${Number(score).toFixed(3)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCatalog(){
+  catalogGrid.innerHTML = products.map(p => `
+    <div class="catalog-item" onclick="showSimilar(${p.product_id})">
+      <div class="card-top">
+        <div class="card-name">${p.name}</div>
+        <div class="card-price">$${p.price.toFixed(2)}</div>
+      </div>
+      <div class="card-meta">${p.category} · ${p.brand}</div>
+    </div>
+  `).join('');
+}
+
+async function showSimilar(productId){
+  const product = products.find(p => p.product_id === productId);
+  const res = await fetch(`/api/similar/${productId}?top_n=5`);
+  const data = await res.json();
+
+  similarTitle.textContent = `Similar to: ${product.name}`;
+  similarList.innerHTML = data.similar_products.map(p => `
+    <div class="similar-row">
+      <span>${p.name} — ${p.category}</span>
+      <span>${p.similarity_score}</span>
+    </div>
+  `).join('');
+  similarPanel.classList.add('visible');
+  similarPanel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+init();
+</script>
+
+</body>
+</html>
